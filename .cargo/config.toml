@@ -1,0 +1,9 @@
+[build]
+target = "x86_64-unknown-none"
+
+[target.x86_64-unknown-none]
+rustflags = [
+  "-C", "link-arg=-Tlinker.ld",
+  # I couldn't make it work using rust-lld, somehow my custom section for multiboot ends up with vma 0x0, no matter what i do
+  "-C", "linker=ld",
+]
