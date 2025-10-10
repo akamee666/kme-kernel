@@ -1,22 +1,9 @@
 {
-  description = "A simple flake for rust development";
+  description = "Rust development environment for x86_64-unknown-none target";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-
-    # Useful lib for caching cargo builds
-    naersk = {
-      url = "github:nmattia/naersk";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Provide toolchain profiles for rust
-    fenix = {
-      url = "github:nix-community/fenix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Don't really know
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    rust-overlay.url = "github:oxalica/rust-overlay";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
@@ -24,59 +11,43 @@
     {
       self,
       nixpkgs,
-      naersk,
-      fenix,
+      rust-overlay,
       flake-utils,
     }:
     flake-utils.lib.eachDefaultSystem (
       system:
       let
-        pkgs = nixpkgs.legacyPackages.${system};
+        overlays = [ (import rust-overlay) ];
+        pkgs = import nixpkgs {
+          inherit system overlays;
+        };
 
-        buildToolchain =
-          with fenix.packages.${system};
-          combine ([
-            minimal.rustc
-            minimal.cargo
-          ]);
+        rustToolchain = pkgs.rust-bin.stable.latest.default.override {
+          extensions = [
+            "rust-src"
+            "rust-analyzer"
+          ];
+          targets = [ "x86_64-unknown-none" ];
+        };
 
-        devToolchain =
-          with fenix.packages.${system};
-          combine [
-            (complete.withComponents [
-              "cargo"
-              "clippy"
-              "rust-src"
-              "rustc"
-              "rustfmt"
-            ])
+        unixBuildDeps = with pkgs; [
+          grub2
+          libisoburn
+          qemu
+          lld
+        ];
+      in
+      {
+        devShells.default = pkgs.mkShell {
+
+          nativeBuildInputs = [
+            unixBuildDeps
           ];
 
-        naerskLib = naersk.lib.${system}.override {
-          cargo = buildToolchain;
-          rustc = buildToolchain;
-        };
-
-        unixBuildDeps = with pkgs; [ grub2 ];
-      in
-      rec {
-        packages = {
-          linux = naerskLib.buildPackage {
-            src = ./.;
-            nativeBuildInputs = unixBuildDeps;
-          };
-        };
-
-        defaultPackage = packages.linux;
-
-        # Personal Development shell :D
-        devShells.default = pkgs.mkShell {
-          nativeBuildInputs = unixBuildDeps;
-          buildInputs = [
-            # Required
-            devToolchain
-            pkgs.rust-analyzer
-            pkgs.cargo-watch
+          buildInputs = with pkgs; [
+            rustToolchain
+            cargo-watch
+            rust-analyzer
           ];
 
           shellHook = ''
