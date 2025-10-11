@@ -1,4 +1,8 @@
 - [x] Add Multiboot2 header in my binary (first 32768 bytes) and must 64bit aligned.
-- [ ] Define entrypoint with linker script
-- [ ] make multiboot2 section be the first section of my elf
+- [x] Define entrypoint with linker script
+- [x] make multiboot2 section be the first section of my elf
+- [x] limine seems cool, let's make the switch
+- [ ] SERIAL STUFF
+- [ ] TEXT FONT RENDERING!!!!
+
 

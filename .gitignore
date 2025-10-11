@@ -1,2 +1,5 @@
 /target
 /build
+/limine
+/iso_root
+*.iso

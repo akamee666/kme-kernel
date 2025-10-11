@@ -1,28 +1,64 @@
-/* if i understood correctly, if i don't set this, the entrypoint of my program will be the beginning of .text section. So i guess i need this to make sure my entrypoint is correctly, i would then call */
-ENTRY(_start)
+/* https://github.com/jasondyoungberg/limine-rust-template/blob/trunk/kernel/linker-x86_64.ld */
+/* Tell the linker that we want an x86_64 ELF64 output file */
+OUTPUT_FORMAT(elf64-x86-64)
 
-SECTIONS {
-  /* i think we can't start at 0x00000 because it's already occupied by grub. */
-  . = 2M;
+/* We want the symbol kmain to be our entry point */
+ENTRY(kmain)
 
-  .text : ALIGN(4K) { 
-    *(.multiboot_header)
-    *(.text)
-  }
+/* Define the program headers we want so the bootloader gives us the right */
+/* MMU permissions; this also allows us to exert more control over the linking */
+/* process. */
+PHDRS
+{
+    text    PT_LOAD;
+    rodata  PT_LOAD;
+    data    PT_LOAD;
+}
 
-  /* Read-only data. */
-  .rodata : ALIGN(4K) {
-    *(.rodata)
-  }
+SECTIONS
+{
+    /* We want to be placed in the topmost 2GiB of the address space, for optimisations */
+    /* and because that is what the Limine spec mandates. */
+    /* Any address in this region will do, but often 0xffffffff80000000 is chosen as */
+    /* that is the beginning of the region. */
+    . = 0xffffffff80000000;
 
-  /* Read-write data (initialized) */
-  .data : ALIGN(4K)  {
-    *(.data)
-  }
+    .text : {
+        *(.text .text.*)
+    } :text
 
-  /* Read-write data (uninitialized) and stack */
-  .bss : ALIGN(4K)  {
-    *(COMMON)
-    *(.bss)
-  }
+    /* Move to the next memory page for .rodata */
+    . = ALIGN(CONSTANT(MAXPAGESIZE));
+
+    .rodata : {
+        *(.rodata .rodata.*)
+    } :rodata
+
+    /* Move to the next memory page for .data */
+    . = ALIGN(CONSTANT(MAXPAGESIZE));
+
+    .data : {
+        *(.data .data.*)
+
+        /* Place the sections that contain the Limine requests as part of the .data */
+        /* output section. */
+        KEEP(*(.requests_start_marker))
+        KEEP(*(.requests))
+        KEEP(*(.requests_end_marker))
+    } :data
+
+    /* NOTE: .bss needs to be the last thing mapped to :data, otherwise lots of */
+    /* unnecessary zeros will be written to the binary. */
+    /* If you need, for example, .init_array and .fini_array, those should be placed */
+    /* above this. */
+    .bss : {
+        *(.bss .bss.*)
+        *(COMMON)
+    } :data
+
+    /* Discard .note.* and .eh_frame* since they may cause issues on some hosts. */
+    /DISCARD/ : {
+        *(.eh_frame*)
+        *(.note .note.*)
+    }
 }

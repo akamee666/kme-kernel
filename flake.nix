@@ -39,6 +39,8 @@
           qemu
           lld
           coreboot-toolchain.x64
+          limine
+          gnumake
         ];
       in
       {

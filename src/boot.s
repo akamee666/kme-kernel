@@ -12,3 +12,15 @@ header_start:
   .word 0 # flags
   .long 8 # size
 header_end:
+
+.section .bss
+.align 16
+stack_bottom:
+    .skip 65536
+stack_top:
+
+.section .text
+.global _start
+_start:
+    mov esp, offset stack_top
+    call kernel_main
