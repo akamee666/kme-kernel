@@ -12,16 +12,3 @@ header_start:
   .word 0 # flags
   .long 8 # size
 header_end:
-
-.section .bss
-.align 16
-stack_bottom:
-.skip 16384 # 16 KiB
-stack_top:
-
-.section .text
-.global _start
-_start:
-  mov eax, 0x2f4b2f4f
-  hlt
-
