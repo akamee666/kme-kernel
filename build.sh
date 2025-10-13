@@ -1,4 +1,4 @@
-set -e  # Exit on error
+set -ex
 
 # Build the kernel first!
 cargo clean
@@ -33,4 +33,4 @@ xorriso -as mkisofs -R -r -J -b boot/limine/limine-bios-cd.bin \
         iso_root -o image.iso
 
 ./limine/limine bios-install image.iso
-qemu-system-x86_64 -cdrom image.iso -m 256M
+qemu-system-x86_64 -cdrom image.iso -m 256M -serial stdio

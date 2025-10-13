@@ -2,7 +2,8 @@
 - [x] Define entrypoint with linker script
 - [x] make multiboot2 section be the first section of my elf
 - [x] limine seems cool, let's make the switch
-- [ ] SERIAL STUFF
+- [x] SERIAL STUFF
+- [ ] remove limine deps, i don't wanna any deps
 - [ ] TEXT FONT RENDERING!!!!
 
 

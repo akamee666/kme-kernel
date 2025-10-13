@@ -54,6 +54,7 @@
             rustToolchain
             cargo-watch
             rust-analyzer
+            python3
           ];
 
           shellHook = ''
