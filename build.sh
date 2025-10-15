@@ -1,18 +1,13 @@
 set -ex
 
-# Build the kernel first!
-cargo clean
 cargo build --target x86_64-unknown-none
 
-# Download the latest Limine binary release for the 10.x branch.
 if [ ! -d "limine" ]; then
     git clone https://codeberg.org/Limine/Limine.git limine --branch=v10.x-binary --depth=1
 fi
 
-# Build "limine" utility.
 make -C limine
 
-# Create a directory which will be our ISO root.
 mkdir -p iso_root
 mkdir -p iso_root/boot
 mkdir -p iso_root/boot/limine
