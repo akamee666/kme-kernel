@@ -4,8 +4,16 @@
 use crate::serial::SerialPort;
 use core::fmt::Write;
 use limine::BaseRevision;
-use limine::request::{FramebufferRequest, RequestsEndMarker, RequestsStartMarker};
+use limine::memory_map::EntryType;
+use limine::request::{
+    FramebufferRequest, MemoryMapRequest, RequestsEndMarker, RequestsStartMarker,
+};
 
+extern crate alloc;
+use alloc::vec;
+
+mod allocator;
+mod macros;
 mod serial;
 
 /// Sets the base revision to the latest revision supported by the crate.
@@ -25,10 +33,22 @@ static _START_MARKER: RequestsStartMarker = RequestsStartMarker::new();
 #[unsafe(link_section = ".requests_end_marker")]
 static _END_MARKER: RequestsEndMarker = RequestsEndMarker::new();
 
+#[used]
+#[unsafe(link_section = ".requests")]
+static MMAP: MemoryMapRequest = MemoryMapRequest::new();
+
 #[unsafe(no_mangle)]
 unsafe extern "C" fn kmain() -> ! {
     let mut serial = SerialPort::new();
-    writeln!(serial, "Hello").expect("Failed to write to serial");
+    println!("Serial Port initialized!");
+    let mmap_response = MMAP.get_response().unwrap();
+    let mmap_entries = mmap_response.entries();
+    for entry in mmap_entries {
+        if entry.entry_type == EntryType::USABLE {
+            print!("Memory Base: {} | ", entry.base);
+            println!("Memory Length: {} KB", entry.length / 1024);
+        }
+    }
 
     // All limine requests must also be referenced in a called function, otherwise they may be
     // removed by the linker.
@@ -37,6 +57,7 @@ unsafe extern "C" fn kmain() -> ! {
 }
 
 #[panic_handler]
-fn rust_panic(_info: &core::panic::PanicInfo) -> ! {
+fn rust_panic(info: &core::panic::PanicInfo) -> ! {
+    println!("We panicked!! omg!!! here take this info: {}", info);
     loop {}
 }

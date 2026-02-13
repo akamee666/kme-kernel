@@ -3,7 +3,10 @@
 - [x] make multiboot2 section be the first section of my elf
 - [x] limine seems cool, let's make the switch
 - [x] SERIAL STUFF
-- [] ~remove limine deps, i don't wanna any deps~ this is dumb, limine crate does nothing that crazy, we can keep it
+- [x] ~remove limine deps, i don't wanna any deps~ this is dumb, limine crate does nothing that crazy, we can keep it
+- [ ] implement println! macro
+- [ ] allocator
 - [ ] TEXT FONT RENDERING!!!!
+- [ ] system calls?
 
 
