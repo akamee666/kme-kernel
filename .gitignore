@@ -2,4 +2,5 @@
 /build
 /limine
 /iso_root
+/resources
 *.iso
